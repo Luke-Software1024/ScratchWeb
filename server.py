@@ -124,6 +124,16 @@ def server():
             else: # Nonexistent file!
                 data = {"result": "ERROR! That file does not exist."}
 
+        case "swconfig":
+            # ScratchWeb special settings
+            match txt.split(":")[1]:
+                case "test":
+                    # Test file
+                    data = {"result": "ScratchWeb test file"}
+                case _:
+                    # Unknown setting!
+                    data = {"result": "ERROR! That ScratchWeb setting does not exist."}
+
         case _:
             if txt.split(":")[0] in outsrc.funcs:
                 # Run a ScratchWeb Outsource script

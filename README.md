@@ -176,3 +176,21 @@ Filetype Data
 l = directory Listing (see above)
 d = Data (lowercase hex encoded)
 ```
+
+# ScratchWeb Special URIs
+
+- Translate text in the following format:
+
+```
+swconfig:name|value
+          ^^    ^< Value
+Special URI name   Don't include if not used
+```
+
+## Supported URI Names
+
+### `test`
+
+Does not require a value.
+
+Always returns: `ScratchWeb test file`
