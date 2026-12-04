@@ -129,13 +129,13 @@ ScratchWeb Outsource allows you to 'outsource' tasks to the ScratchWeb server.
 
 ## Setup
 
-The file `outsrc.py` must:
+The package `outsrc` must contain:
 
-- Contain a dictionary named `funcs` mapping function names to function objects.
-   - A function name *can* be different from the function object's name.
-- Contain one or more functions that expect 2 string arguments and return a string.
-
-An example is included.
+- One or more modules containing functions that expect 2 string arguments and return a string.
+- A `__main__` file with:
+   - A dictionary named `funcs` mapping function names to function objects.
+      - A function name *can* be different from the function object's name.
+   - Imports to all other modules in the package.
 
 ## Usage
 
