@@ -147,7 +147,7 @@ function-name:argument
 Function name Argument
 ```
 
-- To a language determined by the script.
+- To a language determined by the function.
 - The response will be in this format:
 
 ```

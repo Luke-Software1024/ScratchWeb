@@ -136,7 +136,7 @@ def server():
 
         case _:
             if txt.split(":")[0] in funcs:
-                # Run a ScratchWeb Outsource script
+                # Run a ScratchWeb Outsource function
                 funcname = txt.split(":")[0]
                 arg = ":".join(txt.split(":")[1:])
 
