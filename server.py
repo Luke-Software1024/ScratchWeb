@@ -4,7 +4,7 @@ from io import BytesIO
 from PIL import Image, ImageOps
 from websockets.sync.client import connect
 from base64 import b64decode
-import outsrc
+from outsrc import funcs
 from pathlib import Path
 
 app = Flask(__name__) 
@@ -135,12 +135,12 @@ def server():
                     data = {"result": "ERROR! That ScratchWeb setting does not exist."}
 
         case _:
-            if txt.split(":")[0] in outsrc.funcs:
+            if txt.split(":")[0] in funcs:
                 # Run a ScratchWeb Outsource script
                 funcname = txt.split(":")[0]
                 arg = ":".join(txt.split(":")[1:])
 
-                func = outsrc.funcs[funcname]
+                func = funcs[funcname]
                 result = func(arg, command)
                 data = {"result": result}
             else:
@@ -153,4 +153,4 @@ def server():
     return res
     
 if __name__ == '__main__': 
-    app.run(host='127.0.0.1', port=443, ssl_context=("server.crt", "server.key"))
+    app.run(host='127.0.0.1', port=80)#, ssl_context=("server.crt", "server.key"))
