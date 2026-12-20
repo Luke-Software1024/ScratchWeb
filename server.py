@@ -153,4 +153,4 @@ def server():
     return res
     
 if __name__ == '__main__': 
-    app.run(host='127.0.0.1', port=80)#, ssl_context=("server.crt", "server.key"))
+    app.run(host='127.0.0.1', port=443, ssl_context=("server.crt", "server.key"))
