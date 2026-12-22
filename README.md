@@ -167,7 +167,7 @@ file:///example.txt
       file: URI
 ```
 
-- The response will be in this format
+- The response will be in this format:
 
 ```
 filetype|data
@@ -175,6 +175,37 @@ filetype|data
 Filetype Data
 l = directory Listing (see above)
 d = Data (lowercase hex encoded)
+```
+
+# Usage (FTP)
+
+- Unlike the previous protocols, FTP is interactive, meaning new sessions are not created for every single request.
+- Translate text in one of these format/language pairs:
+
+|Language|Request Format|Method|Resp. Body Value|
+|-|-|-|-|
+|Amharic|`ftp://example.com:port`|[Connect to server]|
+|Arabic|`ftp:username:password`|[Authenticate]|
+|Azerbaijani|`ftp:filename`|RETR|file content
+|Basque|`ftp:filename\|hexdata`|STOR|
+|Bulgarian|`ftp:dir/path`|MLSD|dir. listing, see above
+|Catalan|`ftp:dir/path`|NLST|dir. listing, see above
+|Chinese Simplified|`ftp:dir/path`|LIST|dir. listing
+|Chinese Traditional|`ftp:oldname\|newname`|[Rename]|
+|Croatian|`ftp:filename`|DELE|
+|Czech|`ftp:dir/path`|CWD|
+|Danish|`ftp:dir/path`|MKD|
+|Dutch|`ftp:`|PWD|working dir.
+|English|`ftp:dirname`|RMD|
+|Estonian|`ftp:`|QUIT|
+
+- The response will be in this format:
+
+```
+statuscode|message|body
+    ^^        ^     ^^
+Status code Server's Response body (Empty if not used)
+            response message
 ```
 
 # ScratchWeb Special URIs

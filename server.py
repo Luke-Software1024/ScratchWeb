@@ -6,8 +6,12 @@ from websockets.sync.client import connect
 from base64 import b64decode
 from outsrc import funcs
 from pathlib import Path
+from ftplib import FTP
+from time import strptime
+from calendar import timegm
 
-app = Flask(__name__) 
+app = Flask(__name__)
+ftp = FTP()
 
 http_methods = {"am": requests.get, "ar": requests.post, "az": requests.put, "eu": requests.delete, "bg": requests.patch, "ca": requests.options}
 http_body_methods = (requests.post, requests.put, requests.patch)
@@ -134,6 +138,132 @@ def server():
                     # Unknown setting!
                     data = {"result": "ERROR! That ScratchWeb setting does not exist."}
 
+        case "ftp":
+            # Interactive FTP session
+            global ftp
+            match command:
+                case "am":
+                    # Connect to Server
+                    host = txt.split(":")[1].removeprefix("//")
+                    if len(txt.split(":")) > 2:
+                        port = int(txt.split(":")[2])
+                    else: port = 21
+
+                    ftp = FTP()
+                    ftp.connect(host, port)
+
+                    data = {"result": f"{ftp.getwelcome()[:3]}|{ftp.getwelcome()[4:]}"}
+                case "ar":
+                    # Authenticate
+                    username = txt.split(":")[1]
+                    password = txt.split(":")[2]
+
+                    result = ftp.login(username, password)
+
+                    data = {"result": f"{result[:3]}|{result[4:]}"}
+                case "az":
+                    # RETR
+                    # Callback
+                    def retrcb(d):
+                        nonlocal da
+                        da += d
+                    da = b""
+                    file = txt.split(":")[1]
+
+                    result = ftp.retrbinary(f"RETR {file}", retrcb)
+
+                    data = {"result": f"{result[:3]}|{result[4:]}|{da.hex()}"}
+                case "eu":
+                    # STOR
+                    da = BytesIO(bytes.fromhex("|".join(full_txt[1:])))
+                    file = txt.split(":")[1]
+
+                    result = ftp.storbinary(f"STOR {file}", da)
+
+                    data = {"result": f"{result[:3]}|{result[4:]}"}
+                case "bg":
+                    # MLSD
+                    path = ":".join(txt.split(":")[1:])
+
+                    result = tuple(ftp.mlsd(path, ["modify", "size"]))
+                    formatted = ""
+                    for i in result:
+                        formatted += i[0]
+                        props = i[1]
+                        formatted += "|" + props["size"]
+                        date = strptime(props["modify"], "%Y%m%d%H%M%S")
+                        date = timegm(date)
+                        formatted += "|" + str(date)
+                        formatted += " "
+
+                    data = {"result": f"||{formatted}"}
+                case "ca":
+                    # NLST
+                    path = ":".join(txt.split(":")[1:])
+
+                    result = ftp.nlst(path)
+                    formatted = "|| ".join(result)
+
+                    data = {"result": f"||{formatted}"}
+                case "zh-cn":
+                    # LIST
+                    # Callback
+                    def listcb(d):
+                        nonlocal da
+                        da += d + "\n"
+                    da = ""
+                    path = ":".join(txt.split(":")[1:])
+
+                    ftp.dir(path, listcb)
+
+                    data = {"result": f"||{da}"}
+                case "zh-tw":
+                    # Rename
+                    oldname = ":".join(txt.split(":")[1:])
+                    newname = "|".join(full_txt[1:])
+
+                    result = ftp.rename(oldname, newname)
+
+                    data = {"result": f"{result[:3]}|{result[4:]}"}
+                case "hr":
+                    # DELE
+                    file = ":".join(txt.split(":")[1:])
+
+                    result = ftp.delete(file)
+
+                    data = {"result": f"{result[:3]}|{result[4:]}"}
+                case "cs":
+                    # CWD
+                    path = ":".join(txt.split(":")[1:])
+
+                    result = ftp.cwd(path)
+
+                    data = {"result": f"{result[:3]}|{result[4:]}"}
+                case "da":
+                    # MKD
+                    path = ":".join(txt.split(":")[1:])
+
+                    ftp.mkd(path)
+
+                    data = {"result": "|"}
+                case "nl":
+                    # PWD
+                    result = ftp.pwd()
+
+                    data = {"result": f"||{result}"}
+                case "en":
+                    # RMD
+                    dir = ":".join(txt.split(":")[1:])
+
+                    result = ftp.rmd(dir)
+
+                    data = {"result": f"{result[:3]}|{result[4:]}"}
+                case "et":
+                    # QUIT
+                    result = ftp.quit()
+
+                    data = {"result": f"{result[:3]}|{result[4:]}"}
+
         case _:
             if txt.split(":")[0] in funcs:
                 # Run a ScratchWeb Outsource function
@@ -145,7 +275,7 @@ def server():
                 data = {"result": result}
             else:
                 # Unknown protocol!
-                data = {"result": "ERROR! That protocol is not supported. Supported protocols: HTTP, WebSocket; Supported URIs: data, file"}
+                data = {"result": "ERROR! That protocol is not supported. Supported protocols: HTTP, WebSocket; Supported URIs: data, swconfig, file"}
 
     print(data)
     res = jsonify(data)
@@ -153,4 +283,4 @@ def server():
     return res
     
 if __name__ == '__main__': 
-    app.run(host='127.0.0.1', port=443, ssl_context=("server.crt", "server.key"))
+    app.run(host='127.0.0.1', port=80)#, ssl_context=("server.crt", "server.key"))
