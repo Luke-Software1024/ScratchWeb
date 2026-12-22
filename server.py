@@ -275,7 +275,7 @@ def server():
                 data = {"result": result}
             else:
                 # Unknown protocol!
-                data = {"result": "ERROR! That protocol is not supported. Supported protocols: HTTP, WebSocket; Supported URIs: data, swconfig, file"}
+                data = {"result": "ERROR! That protocol is not supported. Supported protocols: HTTP, WebSocket, FTP; Supported URIs: data, swconfig, file"}
 
     print(data)
     res = jsonify(data)
@@ -283,4 +283,4 @@ def server():
     return res
     
 if __name__ == '__main__': 
-    app.run(host='127.0.0.1', port=80)#, ssl_context=("server.crt", "server.key"))
+    app.run(host='127.0.0.1', port=443, ssl_context=("server.crt", "server.key"))
