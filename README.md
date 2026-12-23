@@ -3,11 +3,9 @@ Web requests in vanilla Scratch 3.0
 
 # Setup
 
-- Create a certificate. Name it `server.crt` with the key file named `server.key`.
-- Install the `requirements.txt` dependencies
-- Simply add `127.0.0.1 translate-service.scratch.mit.edu` to your hosts file (on windows - ~~untested on linux~~ Linux works too - untested on macOS)
-- Run `server.py`
-- Add a security exception for `translate-service.scratch.mit.edu` in your browser; the certificate is self-signed, and therefore, insecure
+- Install the [Tampermonkey](https://tampermonkey.net) extension
+- Load the `ScratchWeb-1.user.js` user script in Tampermonkey
+- Run `server.py` (with sudo on Mac/Linux)
 
 # How it works
 
