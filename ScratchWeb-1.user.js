@@ -6,11 +6,12 @@
 // @author       Luke-Software1024
 // @match        https://scratch.mit.edu/*
 // @run-at       document-start
+// @license      GPL-3.0
 // ==/UserScript==
-
+ 
 (function() {
     'use strict';
-
+ 
     const f = unsafeWindow.fetch;
     unsafeWindow.fetch = async function (req, opt) {
         if (typeof req.url === "string") {
