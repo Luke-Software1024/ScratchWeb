@@ -5,7 +5,6 @@
 // @description  Client side app for ScratchWeb
 // @author       Luke-Software1024
 // @match        https://scratch.mit.edu/*
-// @match        https://turbowarp.org/*
 // @run-at       document-start
 // ==/UserScript==
 
