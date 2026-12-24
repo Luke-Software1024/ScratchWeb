@@ -2,7 +2,7 @@
 // @name         ScratchWeb
 // @namespace    http://github.com/Luke-Software1024/ScratchWeb
 // @version      1
-// @description  Client side app for ScratchWeb
+// @description  Client-side user script for ScratchWeb
 // @author       Luke-Software1024
 // @match        https://scratch.mit.edu/*
 // @run-at       document-start
