@@ -119,8 +119,9 @@ def server():
                 contents = folder.iterdir()
                 format_conts = []
                 for item in contents:
+                    isdir = item.is_dir()
                     info = item.stat()
-                    format_conts.append("|".join((str(item).split("/")[-1], str(info.st_size), str(info.st_mtime))))
+                    format_conts.append("|".join((str(item).split("/")[-1], str(info.st_size), str(info.st_mtime), "1" if isdir else "0")))
                 data = {"result": "l|" + " ".join(format_conts)}
             elif folder.is_file(): # Get the file
                 contents = folder.read_bytes()
@@ -152,7 +153,7 @@ def server():
                     ftp = FTP()
                     ftp.connect(host, port)
 
-                    data = {"result": f"{ftp.getwelcome()[:3]}|{ftp.getwelcome()[4:]}"}
+                    data = {"result": f"{ftp.getwelcome()[:3]}"}
                 case "ar":
                     # Authenticate
                     username = txt.split(":")[1]
@@ -160,8 +161,44 @@ def server():
 
                     result = ftp.login(username, password)
 
-                    data = {"result": f"{result[:3]}|{result[4:]}"}
+                    data = {"result": f"{result[:3]}"}
                 case "az":
+                    # MKD
+                    path = ":".join(txt.split(":")[1:])
+
+                    ftp.mkd(path)
+
+                    data = {"result": ""}
+                case "eu":
+                    # CWD
+                    path = ":".join(txt.split(":")[1:])
+
+                    result = ftp.cwd(path)
+
+                    data = {"result": f"{result[:3]}"}
+                case "bg":
+                    # PWD
+                    result = ftp.pwd()
+
+                    data = {"result": f"|{result}"}
+                case "ca":
+                    # MLSD
+                    path = ":".join(txt.split(":")[1:])
+
+                    result = tuple(ftp.mlsd(path, ["modify", "size", "type"]))
+                    formatted = ""
+                    for i in result:
+                        formatted += i[0]
+                        props = i[1]
+                        formatted += "|" + props["size"]
+                        date = strptime(props["modify"], "%Y%m%d%H%M%S")
+                        date = timegm(date)
+                        formatted += "|" + str(date)
+                        formatted += "|" + ("1" if props["type"] == "dir" else "0")
+                        formatted += " "
+
+                    data = {"result": f"|{formatted}"}
+                case "zh-cn":
                     # RETR
                     # Callback
                     def retrcb(d):
@@ -172,97 +209,37 @@ def server():
 
                     result = ftp.retrbinary(f"RETR {file}", retrcb)
 
-                    data = {"result": f"{result[:3]}|{result[4:]}|{da.hex()}"}
-                case "eu":
+                    data = {"result": f"{result[:3]}|{da.hex()}"}
+                case "zh-tw":
                     # STOR
                     da = BytesIO(bytes.fromhex("|".join(full_txt[1:])))
                     file = txt.split(":")[1]
 
                     result = ftp.storbinary(f"STOR {file}", da)
 
-                    data = {"result": f"{result[:3]}|{result[4:]}"}
-                case "bg":
-                    # MLSD
-                    path = ":".join(txt.split(":")[1:])
-
-                    result = tuple(ftp.mlsd(path, ["modify", "size"]))
-                    formatted = ""
-                    for i in result:
-                        formatted += i[0]
-                        props = i[1]
-                        formatted += "|" + props["size"]
-                        date = strptime(props["modify"], "%Y%m%d%H%M%S")
-                        date = timegm(date)
-                        formatted += "|" + str(date)
-                        formatted += " "
-
-                    data = {"result": f"||{formatted}"}
-                case "ca":
-                    # NLST
-                    path = ":".join(txt.split(":")[1:])
-
-                    result = ftp.nlst(path)
-                    formatted = "|| ".join(result)
-
-                    data = {"result": f"||{formatted}"}
-                case "zh-cn":
-                    # LIST
-                    # Callback
-                    def listcb(d):
-                        nonlocal da
-                        da += d + "\n"
-                    da = ""
-                    path = ":".join(txt.split(":")[1:])
-
-                    ftp.dir(path, listcb)
-
-                    data = {"result": f"||{da}"}
-                case "zh-tw":
+                    data = {"result": f"{result[:3]}"}
+                case "hr":
                     # Rename
                     oldname = ":".join(txt.split(":")[1:])
                     newname = "|".join(full_txt[1:])
 
                     result = ftp.rename(oldname, newname)
 
-                    data = {"result": f"{result[:3]}|{result[4:]}"}
-                case "hr":
+                    data = {"result": f"{result[:3]}"}
+                case "cs":
                     # DELE
                     file = ":".join(txt.split(":")[1:])
 
                     result = ftp.delete(file)
 
-                    data = {"result": f"{result[:3]}|{result[4:]}"}
-                case "cs":
-                    # CWD
-                    path = ":".join(txt.split(":")[1:])
-
-                    result = ftp.cwd(path)
-
-                    data = {"result": f"{result[:3]}|{result[4:]}"}
+                    data = {"result": f"{result[:3]}"}
                 case "da":
-                    # MKD
-                    path = ":".join(txt.split(":")[1:])
-
-                    ftp.mkd(path)
-
-                    data = {"result": "|"}
-                case "nl":
-                    # PWD
-                    result = ftp.pwd()
-
-                    data = {"result": f"||{result}"}
-                case "en":
                     # RMD
                     dir = ":".join(txt.split(":")[1:])
 
                     result = ftp.rmd(dir)
 
-                    data = {"result": f"{result[:3]}|{result[4:]}"}
-                case "et":
-                    # QUIT
-                    result = ftp.quit()
-
-                    data = {"result": f"{result[:3]}|{result[4:]}"}
+                    data = {"result": f"{result[:3]}"}
 
         case _:
             if txt.split(":")[0] in funcs:

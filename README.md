@@ -25,10 +25,10 @@ Create a custom script to interpret the text and language to make a web request.
 ## Directory listing format
 
 ```
-l|example.txt|16|2147483647 folder|0|2147483647
-      ^^      ^^     ^^             ^^
-   Filename Size Date modded     Next item
-                 (Unix time)
+l|example.txt|16|2147483647|0 folder|0|2147483647|1
+      ^^      ^^     ^^               ^^          ^
+   Filename Size Date modded       Next item  Directory?
+                 (Unix time)                 0=no, 1=yes
 ```
 
 ## Image encoding
@@ -40,6 +40,34 @@ l|example.txt|16|2147483647 folder|0|2147483647
    - For each column in a row:
       - Convert the pixel value to a Base64 character.
    - Output the `=` row delimeter.
+
+## ScratchWeb File Protocol (SWFP)
+
+This protocol allows for Outsource extensions to work with ScratchWeb software not specifically designed with them in mind.
+
+- Translate text in one of these format/language pairs:
+
+|Language|Request Format|Method|Resp. Body Value|
+|-|-|-|-|
+|Amharic|`function-name://example.com`|Connect to Server|
+|Arabic|`function-name:username:password`|Authenticate|
+|Azerbaijani|`function-name:dirname`|Create Directory|
+|Basque|`function-name:dir/path`|Change Directory|
+|Bulgarian|`function-name:`|Get Directory|current directory
+|Catalan|`function-name:`|List Directory|dir. listing, see above|
+|Chinese Simplified|`function-name:filename`|Get File|file content (hex)|
+|Chinese Traditional|`function-name:filename\|hexdata`|Edit/Create File|
+|Croatian|`function-name:oldname\|newname`|Rename Item|
+|Czech|`function-name:filename`|Delete File|
+|Danish|`function-name:dirname`|Delete Folder|
+
+- The response will be in this format:
+
+```
+statuscode|body
+    ^^      ^^
+Status code  Response body (empty if not used)
+```
 
 # Usage (HTTP)
 
@@ -123,7 +151,7 @@ same as
 ```
 # ScratchWeb Outsource
 
-ScratchWeb Outsource allows you to 'outsource' tasks to the ScratchWeb server.
+ScratchWeb Outsource allows you to 'outsource' tasks to the ScratchWeb server, or implement other internet protocols.
 
 ## Setup
 
@@ -177,34 +205,7 @@ d = Data (lowercase hex encoded)
 
 # Usage (FTP)
 
-- Unlike the previous protocols, FTP is interactive, meaning new sessions are not created for every single request.
-- Translate text in one of these format/language pairs:
-
-|Language|Request Format|Method|Resp. Body Value|
-|-|-|-|-|
-|Amharic|`ftp://example.com:port`|[Connect to server]|
-|Arabic|`ftp:username:password`|[Authenticate]|
-|Azerbaijani|`ftp:filename`|RETR|file content
-|Basque|`ftp:filename\|hexdata`|STOR|
-|Bulgarian|`ftp:dir/path`|MLSD|dir. listing, see above
-|Catalan|`ftp:dir/path`|NLST|dir. listing, see above
-|Chinese Simplified|`ftp:dir/path`|LIST|dir. listing
-|Chinese Traditional|`ftp:oldname\|newname`|[Rename]|
-|Croatian|`ftp:filename`|DELE|
-|Czech|`ftp:dir/path`|CWD|
-|Danish|`ftp:dir/path`|MKD|
-|Dutch|`ftp:`|PWD|working dir.
-|English|`ftp:dirname`|RMD|
-|Estonian|`ftp:`|QUIT|
-
-- The response will be in this format:
-
-```
-statuscode|message|body
-    ^^        ^     ^^
-Status code Server's Response body (Empty if not used)
-            response message
-```
+- FTP is implemented via SWFP.
 
 # ScratchWeb Special URIs
 
