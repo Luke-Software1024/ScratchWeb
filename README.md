@@ -14,8 +14,8 @@ Web requests in vanilla Scratch 3.0
 When the translate feature is used in Scratch, It sends an HTTP `GET` request to `translate-service.scratch.mit.edu`.
 <img width="1920" height="299" alt="inspect" src="https://github.com/user-attachments/assets/bb1b271d-b414-4247-9393-7b63ea776f58" />
 
-Route the `translate-service.scratch.mit.edu` to localhost in the Hosts File.
-<img width="666" height="746" alt="hosts-file" src="https://github.com/user-attachments/assets/a7a80540-5406-424f-9731-ffaccf2633d9" />
+Route the `translate-service.scratch.mit.edu` to localhost in a Tampermonkey user script.
+<img width="775" height="510" alt="2026-12-24 10-06-05" src="https://github.com/user-attachments/assets/d5502460-69a8-4777-b1ed-2a68cd1f8b22" />
 
 Create a custom script to interpret the text and language to make a web request.
 <img width="1560" height="943" alt="script" src="https://github.com/user-attachments/assets/1d3f40d1-49b0-486e-9348-dfac99d154ea" />
