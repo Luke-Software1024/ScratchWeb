@@ -212,15 +212,23 @@ d = Data (lowercase hex encoded)
 - Translate text in the following format:
 
 ```
-swconfig:name|value
-          ^^    ^< Value
-Special URI name   Don't include if not used
+swconfig:category|value
+            ^^      ^
+Sp. URI category  Value
+                  Don't include if not used
 ```
 
-## Supported URI Names
+## Supported URI Categories:Names
 
 ### `test`
 
 Does not require a value.
 
 Always returns: `ScratchWeb test file`
+
+### `outsource` (Amharic)
+
+Returns a comma-separated list of every Outsource function currently installed.
+
+> [!NOTE]
+> For security purposes, names that remove or add Outsource functions will **never** be implemented.

@@ -135,6 +135,14 @@ def server():
                 case "test":
                     # Test file
                     data = {"result": "ScratchWeb test file"}
+                case "outsource":
+                    match command:
+                        case "am":
+                            # Outsource function listing
+                            f = funcs.keys()
+                            data = {"result": ",".join(f)}
+                        case _:
+                            data = {"result": "ERROR! That Outsource subcommand does not exist."}
                 case _:
                     # Unknown setting!
                     data = {"result": "ERROR! That ScratchWeb setting does not exist."}
